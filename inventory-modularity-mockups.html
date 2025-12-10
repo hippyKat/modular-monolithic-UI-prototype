@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Inventory System – Modularity Mockups</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --bg-alt: #ffffff;
+      --border-subtle: #e1e1e6;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.08);
+      --accent-strong: rgba(59, 130, 246, 0.15);
+      --accent-text: #1d4ed8;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --danger: #ef4444;
+      --radius-lg: 14px;
+      --radius-xl: 18px;
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.08);
+      --shadow-subtle: 0 10px 24px rgba(15, 23, 42, 0.03);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #e0edff 0, #f5f5f7 45%, #fefefe 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+
+    .frame {
+      width: 100%;
+      max-width: 1120px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 26px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      backdrop-filter: blur(16px);
+    }
+
+    .frame-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: linear-gradient(120deg, rgba(59, 130, 246, 0.08), rgba(255, 255, 255, 0.9));
+    }
+
+    .frame-header-left { display: flex; align-items: center; gap: 10px; }
+
+    .dots { display: flex; gap: 6px; margin-right: 8px; }
+    .dot { width: 9px; height: 9px; border-radius: 999px; background: #e5e7eb; }
+    .dot.red { background: #f87171; }
+    .dot.amber { background: #facc15; }
+    .dot.green { background: #4ade80; }
+
+    .title { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; color: #111827; }
+    .subtitle { font-size: 12px; color: var(--text-muted); }
+
+    .toggle-group {
+      display: inline-flex;
+      padding: 3px;
+      background: rgba(15, 23, 42, 0.04);
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+    }
+
+    .toggle-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toggle-btn span.badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.05);
+    }
+
+    .toggle-btn.active {
+      background: #ffffff;
+      color: var(--accent-text);
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
+    }
+
+    .toggle-btn.active span.badge { background: var(--accent-soft); color: var(--accent-text); }
+
+    .frame-body {
+      flex: 1;
+      display: flex;
+      padding: 16px 18px 18px;
+      gap: 16px;
+      background: radial-gradient(circle at top right, rgba(129, 140, 248, 0.06), transparent 56%),
+                  radial-gradient(circle at bottom left, rgba(52, 211, 153, 0.06), transparent 52%);
+    }
+
+    .panel {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 22px;
+      padding: 16px 16px 14px;
+      box-shadow: var(--shadow-subtle);
+      border: 1px solid var(--border-subtle);
+      display: none;
+      min-height: 520px;
+    }
+
+    .panel.active { display: flex; flex-direction: column; }
+
+    .pill-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .section-title { font-size: 16px; font-weight: 600; }
+    .section-subtitle { font-size: 12px; color: var(--text-muted); }
+
+    .chip {
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      font-size: 12px;
+      padding: 7px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(37, 99, 235, 0.4); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+    }
+
+    .btn-ghost:hover { background: #f9fafb; }
+
+    .btn-icon {
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      padding: 3px 6px;
+      cursor: pointer;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .btn-icon:hover { color: #111827; }
+
+    .input, select {
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      padding: 7px 10px;
+      font-size: 12px;
+      width: 100%;
+      outline: none;
+      background: #f9fafb;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    .input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
+      background: #ffffff;
+    }
+
+    .input-group { flex: 1; min-width: 120px; }
+
+    .input-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .table-shell {
+      flex: 1;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      margin-top: 10px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead { background: #f9fafb; }
+
+    th, td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #f3f4f6;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th { font-weight: 500; color: #6b7280; font-size: 11px; }
+    tr:last-child td { border-bottom: none; }
+
+    .tag { border-radius: 999px; padding: 2px 7px; font-size: 10px; background: #eef2ff; color: #4f46e5; }
+    .tag-muted { background: #f3f4f6; color: #4b5563; }
+    .tag-danger { background: #fee2e2; color: #b91c1c; }
+
+    .muted { color: var(--text-muted); font-size: 11px; }
+
+    /* NON-MODULAR LAYOUT */
+    .nm-layout { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+
+    .nm-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .nm-toolbar-block { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+    .nm-toolbar-block + .nm-toolbar-block {
+      border-left: 1px solid #e5e7eb;
+      padding-left: 10px;
+      margin-left: 4px;
+    }
+
+    .nm-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 10px 4px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px dashed rgba(148, 163, 184, 0.7);
+    }
+
+    .mod-card {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 10px 4px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px dashed rgba(148, 163, 184, 0.7);
+    }
+
+    .nm-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-left: auto; }
+
+    /* MODULAR LAYOUT */
+    .mod-layout {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      gap: 14px;
+      height: 100%;
+    }
+
+    .mod-sidebar {
+      border-radius: 18px;
+      background: radial-gradient(circle at top, var(--accent-soft), #ffffff);
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mod-sidebar-header { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+    .mod-module-list { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; max-height: 260px; overflow: auto; }
+
+    .module-pill {
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 7px 8px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .module-pill span.name { font-weight: 500; }
+    .module-pill span.meta { font-size: 11px; color: var(--text-muted); }
+
+    .module-pill.active { background: var(--accent-strong); border-color: var(--accent); transform: translateY(-1px); }
+    .module-pill:hover { background: rgba(255, 255, 255, 0.95); }
+
+    .mod-main-card {
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      padding: 12px 12px 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mod-main-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .mod-main-left { display: flex; flex-direction: column; gap: 2px; }
+    .mod-main-title { font-size: 15px; font-weight: 600; }
+    .mod-main-meta { font-size: 11px; color: var(--text-muted); }
+
+    .mod-main-tools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    .tiny-indicator {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+
+    .mod-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; align-items: center; }
+
+    .mod-inline-form { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .mod-inline-form .input-group { min-width: 150px; }
+
+    .mod-footer-note {
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 880px) {
+      .frame-body { padding: 12px; }
+      .mod-layout { grid-template-columns: minmax(0, 1fr); }
+      .mod-sidebar { order: -1; }
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .frame-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .frame-body { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <header class="frame-header">
+      <div class="frame-header-left">
+        <!-- <div class="dots">
+          <span class="dot red"></span>
+          <span class="dot amber"></span>
+          <span class="dot green"></span>
+        </div> -->
+        <div>
+          <div class="title">Inventory System – Modularity Study</div>
+          <div class="subtitle">Switch between <strong>Monolithic</strong> and <strong>Modular</strong> prototypes for testing.</div>
+        </div>
+      </div>
+      <div class="toggle-group" aria-label="Switch between prototypes">
+        <button class="toggle-btn active" id="btn-nonmodular" type="button">
+          Monolithic UI
+          <span class="badge">baseline</span>
+        </button>
+        <button class="toggle-btn" id="btn-modular" type="button">
+          Modular UI
+          <span class="badge">proposed</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="frame-body">
+      <!-- NON-MODULAR PANEL -->
+      <section class="panel active" id="panel-nonmodular" aria-label="Non-modular inventory UI">
+        <div class="nm-layout">
+          <div>
+            <div class="pill-label">Version A · Non-modular layout</div>
+            <div class="section-header">
+              <div>
+                <div class="section-title">All-in-one Inventory Screen</div>
+                <div class="section-subtitle">Single flat list where all campaigns and characters are mixed.</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+                <div class="section-title">Search</div>
+          </div>
+
+          <!-- Toolbar: search + filters -->
+          <div class="nm-toolbar">
+            <div class="nm-toolbar-block">
+              <button class="btn btn-primary" id="nm-add-btn" type="button">Reset Item</button>
+            </div>
+            <div class="nm-toolbar-block">
+              <input class="input" id="nm-search" placeholder="Search by name, campaign, or character…" />
+              <select id="nm-type-filter">
+                <option value="">All types</option>
+                <option value="Weapon">Weapon</option>
+                <option value="Armor">Armor</option>
+                <option value="Consumable">Consumable</option>
+                <option value="Scroll">Scroll</option>
+                <option value="Misc">Misc</option>
+                <option value="Material">Material</option>
+              </select>
+              <select id="nm-campaign-filter">
+                <option value="">All campaigns</option>
+              </select>
+              <select id="nm-player-filter">
+                <option value="">All characters</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+                <div class="section-title">Item Form</div>
+          </div>
+
+          <!-- Mixed form for everything at once -->
+          <div class="nm-form" id="nm-form">
+            <div class="input-group">
+              <label class="input-label">Item name</label>
+              <input class="input" id="nm-name" placeholder="e.g. Moonsteel Dagger" />
+            </div>
+            <div class="input-group">
+              <label class="input-label">Type</label>
+              <select id="nm-type">
+                <option value="Weapon">Weapon</option>
+                <option value="Armor">Armor</option>
+                <option value="Consumable">Consumable</option>
+                <option value="Scroll">Scroll</option>
+                <option value="Misc">Misc</option>
+                <option value="Material">Material</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label class="input-label">Campaign</label>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <select id="nm-campaign-select" style="flex:1;"></select>
+                <button class="btn-ghost" id="nm-add-campaign" type="button" style="padding:4px 8px;font-size:11px;border-radius:12px;color: green;border-color: green;">+new</button>
+              </div>
+            </div>
+            <div class="input-group">
+              <label class="input-label">Character</label>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <select id="nm-player-select" style="flex:1;"></select>
+                <button class="btn-ghost" id="nm-add-player" type="button" style="padding:4px 8px;font-size:11px;border-radius:12px;color: green;border-color: green;">+new</button>
+              </div>
+            </div>
+            <div class="input-group">
+              <label class="input-label">Quantity</label>
+              <input class="input" id="nm-qty" type="number" value="1" min="1" />
+            </div>
+            <div class="input-group">
+              <label class="input-label">Power</label>
+              <input class="input" id="nm-power" type="number" value="1" min="0" />
+            </div>
+            <div class="input-group">
+              <label class="input-label">Value (gp)</label>
+              <input class="input" id="nm-value" type="number" value="50" min="0" />
+            </div>
+            <div class="nm-actions">
+              <button class="btn btn-primary" id="nm-save" type="button">Create item</button>
+              <button class="btn btn-ghost" id="nm-reset" type="button">Reset form</button>
+            </div>
+          </div>
+
+          <!-- Big mixed table -->
+          <div class="table-shell" aria-label="Mixed inventory table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Campaign</th>
+                  <th>Character</th>
+                  <th>Qty</th>
+                  <th>Power</th>
+                  <th>Value</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="nm-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="mod-footer-note">
+            <span class="muted">All campaigns and characters share one form, one search and one table. There is no explicit structural separation.</span>
+            <span class="chip">No campaign modules</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULAR PANEL -->
+      <section class="panel" id="panel-modular" aria-label="Modular inventory UI">
+        <div class="mod-layout">
+          <!-- Sidebar with campaigns -->
+          <aside class="mod-sidebar">
+            <div class="mod-sidebar-header">
+              <div>
+                <div class="pill-label">Version B · Modular layout</div>
+                <div class="section-title" style="font-size:14px;">Campaigns</div>
+              </div>
+              <button class="btn btn-ghost" id="mod-add-module" type="button" style="padding:4px 8px;font-size:11px;border-radius:12px;color: green;border-color: green;">+ Add campaign</button>
+            </div>
+            <div class="section-subtitle">Each campaign encapsulates its own characters, items and search.</div>
+
+            <div class="mod-module-list" id="module-list"></div>
+
+            <div class="muted" style="margin-top:6px;">
+              Campaigns can be created and managed independently without touching others.
+            </div>
+          </aside>
+
+          <!-- Main campaign content -->
+          <section class="mod-main-card">
+            <header class="mod-main-header">
+              <div class="mod-main-left">
+                <div class="mod-main-title" id="module-title">—</div>
+                <div class="mod-main-meta" id="module-meta">No campaign selected</div>
+              </div>
+              <div class="mod-main-tools">
+                <button class="btn btn-primary" id="mod-add-item" type="button">Reset item form</button>
+                <span class="tiny-indicator" id="module-indicator">Scope: —</span>
+              </div>
+            </header>
+
+            <div>
+                <div class="section-title">Search</div>
+            </div>
+            <!-- Filters specific to selected campaign -->
+             <div class="mod-card">
+                 <div class="mod-filters">
+                   <input class="input" id="mod-search" placeholder="Search inside this campaign…" />
+                   <select id="mod-type-filter">
+                     <option value="">All types</option>
+                     <option value="Weapon">Weapon</option>
+                     <option value="Armor">Armor</option>
+                     <option value="Consumable">Consumable</option>
+                     <option value="Scroll">Scroll</option>
+                     <option value="Misc">Misc</option>
+                     <option value="Material">Material</option>
+                   </select>
+                   <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:#6b7280;">
+                     <input type="checkbox" id="mod-search-all" />
+                     Search all campaigns
+                   </label>
+                 </div>
+             </div>
+
+            <div>
+                <div class="section-title">Item Form</div>
+          </div>
+
+            <!-- Inline form kept small and scoped to campaign -->
+            <div class="mod-card">
+
+                <div class="mod-inline-form" id="mod-form">
+                  <div class="input-group">
+                    <label class="input-label">Item name</label>
+                    <input class="input" id="mod-name" placeholder="e.g. Moonsteel Dagger" />
+                  </div>
+                  <div class="input-group">
+                    <label class="input-label">Type</label>
+                    <select id="mod-type">
+                      <option value="Weapon">Weapon</option>
+                      <option value="Armor">Armor</option>
+                      <option value="Consumable">Consumable</option>
+                      <option value="Scroll">Scroll</option>
+                      <option value="Misc">Misc</option>
+                      <option value="Material">Material</option>
+                    </select>
+                  </div>
+                  <div class="input-group">
+                    <label class="input-label">Character</label>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <select id="mod-player" style="flex:1;"></select>
+                      <button class="btn-ghost" id="mod-add-player" type="button" style="padding:4px 8px;font-size:11px;border-radius:12px;color: green;border-color: green;">+new</button>
+                    </div>
+                  </div>
+                  <div class="input-group">
+                    <label class="input-label">Quantity</label>
+                    <input class="input" id="mod-qty" type="number" value="1" min="1" />
+                  </div>
+                  <div class="input-group">
+                    <label class="input-label">Power</label>
+                    <input class="input" id="mod-power" type="number" value="1" min="0" />
+                  </div>
+                  <div class="input-group">
+                    <label class="input-label">Value (gp)</label>
+                    <input class="input" id="mod-value" type="number" value="50" min="0" />
+                  </div>
+                  <div style="display:flex;align-items:flex-end;gap:6px;">
+                    <button class="btn btn-primary" id="mod-save" type="button">Create item</button>
+                    <button class="btn btn-ghost" id="mod-clear" type="button">Clear</button>
+                  </div>
+                </div>
+            </div>
+
+            <!-- Campaign-specific table -->
+            <div class="table-shell">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Character</th>
+                    <th>Qty</th>
+                    <th>Power</th>
+                    <th>Value</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="mod-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="mod-footer-note">
+              <span id="module-note">Select or create a campaign on the left. Each campaign has its own characters, items and search scope.</span>
+              <span class="chip">Explicit campaign boundary</span>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function uid() {
+      return "item-" + Math.random().toString(36).slice(2, 9);
+    }
+
+    // --- Monolithic (non-modular) state & logic ---
+    const nmItems = [
+      { id: uid(), name: "Moonsteel Dagger", type: "Weapon", campaign: "Wednesday – The Iron Hawks", player: "Aranel", qty: 1, power: 3, value: 150 },
+      { id: uid(), name: "Explorer's Pack", type: "Misc", campaign: "Wednesday – The Iron Hawks", player: "Aranel", qty: 1, power: 0, value: 10 },
+      { id: uid(), name: "Silken Robe", type: "Armor", campaign: "Wednesday – The Iron Hawks", player: "Mirel", qty: 1, power: 0, value: 25 },
+      { id: uid(), name: "Healing Potion (2d4+2)", type: "Consumable", campaign: "Saturday – The Seal-Iouns Gate", player: "Varis", qty: 3, power: 1, value: 50 },
+      { id: uid(), name: "Rope (50ft)", type: "Misc", campaign: "Saturday – The Seal-Iouns Gate", player: "Torren", qty: 2, power: 0, value: 5 },
+      { id: uid(), name: "Spell Scroll – Feather Fall", type: "Scroll", campaign: "Monthly – The Ember Court", player: "Lysaen", qty: 1, power: 2, value: 120 },
+      { id: uid(), name: "Iron Ore", type: "Material", campaign: "Monthly – The Ember Court", player: "Corvin", qty: 10, power: 0, value: 3 }
+    ];
+
+    let nmEditingId = null;
+
+    const nmTbody = document.getElementById("nm-tbody");
+    const nmSearch = document.getElementById("nm-search");
+    const nmTypeFilter = document.getElementById("nm-type-filter");
+    const nmCampaignFilter = document.getElementById("nm-campaign-filter");
+    const nmPlayerFilter = document.getElementById("nm-player-filter");
+
+    const nmName = document.getElementById("nm-name");
+    const nmType = document.getElementById("nm-type");
+    const nmQty = document.getElementById("nm-qty");
+    const nmPower = document.getElementById("nm-power");
+    const nmValue = document.getElementById("nm-value");
+    const nmSaveBtn = document.getElementById("nm-save");
+
+    const nmCampaignSelect = document.getElementById("nm-campaign-select");
+    const nmPlayerSelect = document.getElementById("nm-player-select");
+    const nmAddCampaignBtn = document.getElementById("nm-add-campaign");
+    const nmAddPlayerBtn = document.getElementById("nm-add-player");
+
+    let nmCampaigns = Array.from(new Set(nmItems.map(i => i.campaign)));
+    let nmPlayers = Array.from(new Set(nmItems.map(i => i.player)));
+
+    function uniqueValues(field) {
+      return Array.from(new Set(nmItems.map(i => i[field]).filter(Boolean))).sort();
+    }
+
+    function renderNmCampaignSelect() {
+      nmCampaignSelect.innerHTML = "";
+      if (!nmCampaigns.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "No campaigns yet";
+        nmCampaignSelect.appendChild(opt);
+        return;
+      }
+      nmCampaigns.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        nmCampaignSelect.appendChild(opt);
+      });
+    }
+
+    function renderNmPlayerSelect() {
+      nmPlayerSelect.innerHTML = "";
+      if (!nmPlayers.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "No characters yet";
+        nmPlayerSelect.appendChild(opt);
+        return;
+      }
+      nmPlayers.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = p;
+        nmPlayerSelect.appendChild(opt);
+      });
+    }
+
+    function refreshNmFilterOptions() {
+      const currentCamp = nmCampaignFilter.value;
+      const currentPlayer = nmPlayerFilter.value;
+
+      const campaigns = ["", ...uniqueValues("campaign")];
+      nmCampaignFilter.innerHTML = "";
+      campaigns.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c || "All campaigns";
+        nmCampaignFilter.appendChild(opt);
+      });
+      if (campaigns.includes(currentCamp)) nmCampaignFilter.value = currentCamp;
+
+      const players = ["", ...uniqueValues("player")];
+      nmPlayerFilter.innerHTML = "";
+      players.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = p || "All characters";
+        nmPlayerFilter.appendChild(opt);
+      });
+      if (players.includes(currentPlayer)) nmPlayerFilter.value = currentPlayer;
+    }
+
+    function renderNmTable() {
+      refreshNmFilterOptions();
+
+      const q = nmSearch.value.toLowerCase();
+      const typeFilter = nmTypeFilter.value;
+      const campFilter = nmCampaignFilter.value;
+      const playerFilter = nmPlayerFilter.value;
+
+      nmTbody.innerHTML = "";
+      nmItems
+        .filter(item => {
+          const matchesQuery = !q ||
+            item.name.toLowerCase().includes(q) ||
+            item.campaign.toLowerCase().includes(q) ||
+            item.player.toLowerCase().includes(q);
+          const matchesType = !typeFilter || item.type === typeFilter;
+          const matchesCamp = !campFilter || item.campaign === campFilter;
+          const matchesPlayer = !playerFilter || item.player === playerFilter;
+          return matchesQuery && matchesType && matchesCamp && matchesPlayer;
+        })
+        .forEach(item => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${item.name}</td>
+            <td>${item.type}</td>
+            <td>${item.campaign}</td>
+            <td>${item.player}</td>
+            <td>${item.qty}</td>
+            <td>${item.power}</td>
+            <td>${item.value} gp</td>
+            <td>
+              <button class="btn-icon" data-edit="${item.id}">Edit</button>
+              <button class="btn-icon" data-delete="${item.id}">Remove</button>
+            </td>
+          `;
+          nmTbody.appendChild(tr);
+        });
+    }
+
+    function resetNmForm() {
+      nmEditingId = null;
+      nmSaveBtn.textContent = "Create item";
+      nmName.value = "";
+      nmType.value = "Weapon";
+      if (nmCampaigns.length) nmCampaignSelect.value = nmCampaigns[0];
+      if (nmPlayers.length) nmPlayerSelect.value = nmPlayers[0];
+      nmQty.value = 1;
+      nmPower.value = 1;
+      nmValue.value = 50;
+    }
+
+    document.getElementById("nm-add-btn").addEventListener("click", resetNmForm);
+
+    nmSaveBtn.addEventListener("click", () => {
+      const data = {
+        name: nmName.value.trim(),
+        type: nmType.value,
+        campaign: nmCampaignSelect.value || "Unnamed campaign",
+        player: nmPlayerSelect.value || "Unnamed character",
+        qty: parseInt(nmQty.value || "1", 10),
+        power: parseInt(nmPower.value || "0", 10),
+        value: parseInt(nmValue.value || "0", 10)
+      };
+      if (!data.name) return;
+
+      if (nmEditingId) {
+        const idx = nmItems.findIndex(i => i.id === nmEditingId);
+        if (idx !== -1) nmItems[idx] = { ...nmItems[idx], ...data };
+      } else {
+        nmItems.push({ id: uid(), ...data });
+      }
+      resetNmForm();
+      renderNmTable();
+    });
+
+    document.getElementById("nm-reset").addEventListener("click", resetNmForm);
+
+    nmTbody.addEventListener("click", e => {
+      const editId = e.target.getAttribute("data-edit");
+      const deleteId = e.target.getAttribute("data-delete");
+      if (editId) {
+        const item = nmItems.find(i => i.id === editId);
+        if (!item) return;
+
+        if (!nmCampaigns.includes(item.campaign)) {
+          nmCampaigns.push(item.campaign);
+          renderNmCampaignSelect();
+        }
+        if (!nmPlayers.includes(item.player)) {
+          nmPlayers.push(item.player);
+          renderNmPlayerSelect();
+        }
+
+        nmEditingId = item.id;
+        nmSaveBtn.textContent = "Save changes";
+        nmName.value = item.name;
+        nmType.value = item.type;
+        nmCampaignSelect.value = item.campaign;
+        nmPlayerSelect.value = item.player;
+        nmQty.value = item.qty;
+        nmPower.value = item.power;
+        nmValue.value = item.value;
+      } else if (deleteId) {
+        const idx = nmItems.findIndex(i => i.id === deleteId);
+        if (idx !== -1) nmItems.splice(idx, 1);
+        renderNmTable();
+      }
+    });
+
+    nmSearch.addEventListener("input", renderNmTable);
+    nmTypeFilter.addEventListener("change", renderNmTable);
+    nmCampaignFilter.addEventListener("change", renderNmTable);
+    nmPlayerFilter.addEventListener("change", renderNmTable);
+
+    nmAddCampaignBtn.addEventListener("click", () => {
+      const name = prompt("Name for the new campaign:");
+      if (!name) return;
+      if (!nmCampaigns.includes(name)) {
+        nmCampaigns.push(name);
+        renderNmCampaignSelect();
+      }
+      nmCampaignSelect.value = name;
+    });
+
+    nmAddPlayerBtn.addEventListener("click", () => {
+      const name = prompt("Name for the new character:");
+      if (!name) return;
+      if (!nmPlayers.includes(name)) {
+        nmPlayers.push(name);
+        renderNmPlayerSelect();
+      }
+      nmPlayerSelect.value = name;
+    });
+
+    renderNmCampaignSelect();
+    renderNmPlayerSelect();
+    renderNmTable();
+    resetNmForm();
+
+    // --- Modular state & logic ---
+    function createCampaign(name, meta, scope, players, initialItems) {
+      return {
+        id: "mod-" + Math.random().toString(36).slice(2, 8),
+        name,
+        meta,
+        scope,
+        players: players || [],
+        items: initialItems || []
+      };
+    }
+
+    const modules = [];
+
+    modules.push(
+      createCampaign(
+        "Wednesday – The Iron Hawks",
+        "Weekly game · gritty mercenary company",
+        "weekly-wed",
+        ["Aranel", "Brannoc", "Mirel"],
+        [
+          { id: uid(), name: "Moonsteel Dagger", type: "Weapon", player: "Aranel", qty: 1, power: 3, value: 150 },
+          { id: uid(), name: "Explorer's Pack", type: "Misc", player: "Aranel", qty: 1, power: 0, value: 10 },
+          { id: uid(), name: "Silken Robe", type: "Armor", player: "Mirel", qty: 1, power: 0, value: 25 }
+        ]
+      ),
+      createCampaign(
+        "Saturday – The Seal-Iouns Gate",
+        "Saturday group · coastal shenanigans",
+        "sat-seals",
+        ["Torren", "Selka", "Varis"],
+        [
+          { id: uid(), name: "Healing Potion (2d4+2)", type: "Consumable", player: "Varis", qty: 3, power: 1, value: 50 },
+          { id: uid(), name: "Rope (50ft)", type: "Misc", player: "Torren", qty: 2, power: 0, value: 5 }
+        ]
+      ),
+      createCampaign(
+        "Monthly – The Ember Court",
+        "Monthly story arc · political intrigue",
+        "monthly-ember",
+        ["Lysaen", "Corvin"],
+        [
+          { id: uid(), name: "Spell Scroll – Feather Fall", type: "Scroll", player: "Lysaen", qty: 1, power: 2, value: 120 },
+          { id: uid(), name: "Iron Ore", type: "Material", player: "Corvin", qty: 10, power: 0, value: 3 }
+        ]
+      )
+    );
+
+    let selectedModuleId = modules[0]?.id || null;
+    let modEditingId = null;
+
+    const moduleListEl = document.getElementById("module-list");
+    const modTbody = document.getElementById("mod-tbody");
+    const modSearch = document.getElementById("mod-search");
+    const modTypeFilter = document.getElementById("mod-type-filter");
+    const modSearchAll = document.getElementById("mod-search-all");
+
+    const modName = document.getElementById("mod-name");
+    const modType = document.getElementById("mod-type");
+    const modPlayer = document.getElementById("mod-player");
+    const modQty = document.getElementById("mod-qty");
+    const modPower = document.getElementById("mod-power");
+    const modValue = document.getElementById("mod-value");
+    const modSaveBtn = document.getElementById("mod-save");
+
+    const moduleTitle = document.getElementById("module-title");
+    const moduleMeta = document.getElementById("module-meta");
+    const moduleIndicator = document.getElementById("module-indicator");
+    const moduleNote = document.getElementById("module-note");
+
+    function getSelectedModule() {
+      return modules.find(m => m.id === selectedModuleId) || null;
+    }
+
+    function renderModuleList() {
+      moduleListEl.innerHTML = "";
+      modules.forEach(m => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "module-pill" + (m.id === selectedModuleId ? " active" : "");
+        btn.dataset.moduleId = m.id;
+        btn.innerHTML = `<span class="name">${m.name}</span><span class="meta">${m.items.length} items</span>`;
+        moduleListEl.appendChild(btn);
+      });
+    }
+
+    function renderPlayerSelect() {
+      const mod = getSelectedModule();
+      modPlayer.innerHTML = "";
+      if (!mod || !mod.players.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "No characters yet";
+        modPlayer.appendChild(opt);
+        return;
+      }
+      mod.players.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = p;
+        modPlayer.appendChild(opt);
+      });
+    }
+
+    function renderModuleDetail() {
+      const searchAll = modSearchAll.checked;
+
+      if (searchAll) {
+        moduleTitle.textContent = "All campaigns";
+        moduleMeta.textContent = "Aggregated view across all campaigns";
+        moduleIndicator.textContent = "Scope: all campaigns";
+        moduleNote.textContent = "Search and list items across all campaigns. Edits still apply to the original campaign.";
+      } else {
+        const mod = getSelectedModule();
+        if (!mod) {
+          moduleTitle.textContent = "—";
+          moduleMeta.textContent = "No campaign selected";
+          moduleIndicator.textContent = "Scope: —";
+          moduleNote.textContent = "Select or create a campaign on the left. Each campaign has its own characters, items and search scope.";
+          modTbody.innerHTML = "";
+          return;
+        }
+        moduleTitle.textContent = mod.name;
+        moduleMeta.textContent = mod.meta;
+        moduleIndicator.textContent = `Scope: ${mod.scope}`;
+        moduleNote.textContent = "This campaign view hides items from all other campaigns to reduce cognitive load.";
+      }
+
+      const q = modSearch.value.toLowerCase();
+      const typeFilter = modTypeFilter.value;
+
+      modTbody.innerHTML = "";
+
+      if (searchAll) {
+        const combined = [];
+        modules.forEach(m => {
+          m.items.forEach(item => {
+            const matchesQuery = !q || item.name.toLowerCase().includes(q) || item.player.toLowerCase().includes(q) || m.name.toLowerCase().includes(q);
+            const matchesType = !typeFilter || item.type === typeFilter;
+            if (matchesQuery && matchesType) {
+              combined.push({ module: m, item });
+            }
+          });
+        });
+
+        combined.forEach(({ module, item }) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${item.name}<br><span class="muted">${module.name}</span></td>
+            <td>${item.type}</td>
+            <td>${item.player}</td>
+            <td>${item.qty}</td>
+            <td>${item.power}</td>
+            <td>${item.value ?? 0} gp</td>
+            <td>
+              <button class="btn-icon" data-mod-edit="${item.id}" data-module-id="${module.id}">Edit</button>
+              <button class="btn-icon" data-mod-delete="${item.id}" data-module-id="${module.id}">Remove</button>
+            </td>
+          `;
+          modTbody.appendChild(tr);
+        });
+      } else {
+        const mod = getSelectedModule();
+        if (!mod) return;
+        mod.items
+          .filter(item => {
+            const matchesQuery = !q || item.name.toLowerCase().includes(q) || item.player.toLowerCase().includes(q);
+            const matchesType = !typeFilter || item.type === typeFilter;
+            return matchesQuery && matchesType;
+          })
+          .forEach(item => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>${item.name}</td>
+              <td>${item.type}</td>
+              <td>${item.player}</td>
+              <td>${item.qty}</td>
+              <td>${item.power}</td>
+              <td>${item.value ?? 0} gp</td>
+              <td>
+                <button class="btn-icon" data-mod-edit="${item.id}" data-module-id="${mod.id}">Edit</button>
+                <button class="btn-icon" data-mod-delete="${item.id}" data-module-id="${mod.id}">Remove</button>
+              </td>
+            `;
+            modTbody.appendChild(tr);
+          });
+      }
+    }
+
+    function resetModForm() {
+      modEditingId = null;
+      modSaveBtn.textContent = "Create item";
+      modName.value = "";
+      modType.value = "Weapon";
+      modQty.value = 1;
+      modPower.value = 1;
+      if (modValue) modValue.value = 50;
+      const mod = getSelectedModule();
+      if (mod && mod.players.length) {
+        modPlayer.value = mod.players[0];
+      }
+    }
+
+    moduleListEl.addEventListener("click", e => {
+      const btn = e.target.closest(".module-pill");
+      if (!btn) return;
+      selectedModuleId = btn.dataset.moduleId;
+      resetModForm();
+      renderModuleList();
+      renderPlayerSelect();
+      renderModuleDetail();
+    });
+
+    document.getElementById("mod-add-module").addEventListener("click", () => {
+      const name = prompt("Name for the new campaign:");
+      if (!name) return;
+      const m = createCampaign(name, "Custom campaign", "custom", [], []);
+      modules.push(m);
+      selectedModuleId = m.id;
+      renderModuleList();
+      renderPlayerSelect();
+      renderModuleDetail();
+      resetModForm();
+    });
+
+    document.getElementById("mod-add-player").addEventListener("click", () => {
+      const mod = getSelectedModule();
+      if (!mod) return;
+      const name = prompt("Character name to add to this campaign:");
+      if (!name) return;
+      if (!mod.players.includes(name)) {
+        mod.players.push(name);
+      }
+      renderPlayerSelect();
+      modPlayer.value = name;
+    });
+
+    document.getElementById("mod-add-item").addEventListener("click", resetModForm);
+
+    modSaveBtn.addEventListener("click", () => {
+      const mod = getSelectedModule();
+      if (!mod) return;
+      const data = {
+        name: modName.value.trim(),
+        type: modType.value,
+        player: modPlayer.value || "Unnamed character",
+        qty: parseInt(modQty.value || "1", 10),
+        power: parseInt(modPower.value || "0", 10),
+        value: parseInt(modValue?.value || "0", 10)
+      };
+      if (!data.name) return;
+
+      if (modEditingId) {
+        const idx = mod.items.findIndex(i => i.id === modEditingId);
+        if (idx !== -1) mod.items[idx] = { ...mod.items[idx], ...data };
+      } else {
+        mod.items.push({ id: uid(), ...data });
+      }
+      resetModForm();
+      renderModuleList();
+      renderModuleDetail();
+    });
+
+    document.getElementById("mod-clear").addEventListener("click", resetModForm);
+
+    modTbody.addEventListener("click", e => {
+      const editId = e.target.getAttribute("data-mod-edit");
+      const deleteId = e.target.getAttribute("data-mod-delete");
+      const moduleId = e.target.getAttribute("data-module-id");
+      if (!moduleId) return;
+      const mod = modules.find(m => m.id === moduleId);
+      if (!mod) return;
+
+      if (editId) {
+        const item = mod.items.find(i => i.id === editId);
+        if (!item) return;
+        modEditingId = item.id;
+        modSaveBtn.textContent = "Save changes";
+        selectedModuleId = moduleId;
+        renderModuleList();
+        renderPlayerSelect();
+        modName.value = item.name;
+        modType.value = item.type;
+        modPlayer.value = item.player;
+        modQty.value = item.qty;
+        modPower.value = item.power;
+        if (modValue) modValue.value = item.value ?? 0;
+        modSearchAll.checked = false;
+        renderModuleDetail();
+      } else if (deleteId) {
+        const idx = mod.items.findIndex(i => i.id === deleteId);
+        if (idx !== -1) mod.items.splice(idx, 1);
+        renderModuleList();
+        renderModuleDetail();
+      }
+    });
+
+    modSearch.addEventListener("input", renderModuleDetail);
+    modTypeFilter.addEventListener("change", renderModuleDetail);
+    modSearchAll.addEventListener("change", renderModuleDetail);
+
+    renderModuleList();
+    renderPlayerSelect();
+    renderModuleDetail();
+    resetModForm();
+
+    // --- View switching between monolithic and modular ---
+    const btnNon = document.getElementById("btn-nonmodular");
+    const btnMod = document.getElementById("btn-modular");
+    const panelNon = document.getElementById("panel-nonmodular");
+    const panelMod = document.getElementById("panel-modular");
+
+    function setMode(mode) {
+      const isModular = mode === "modular";
+      btnNon.classList.toggle("active", !isModular);
+      btnMod.classList.toggle("active", isModular);
+      panelNon.classList.toggle("active", !isModular);
+      panelMod.classList.toggle("active", isModular);
+    }
+
+    btnNon.addEventListener("click", () => setMode("non"));
+    btnMod.addEventListener("click", () => setMode("modular"));
+  </script>
+</body>
+</html>
